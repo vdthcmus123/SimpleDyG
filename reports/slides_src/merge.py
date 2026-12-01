@@ -3,10 +3,11 @@
 Steps (run from this folder; needs pandas, matplotlib + Inter font, playwright with Chrome, pypdf):
   python prepare_data.py
   python charts.py          # needs data/all_runs.csv and the two paired_temporal_deltas.csv files
-  python build_slides.py 13 29
+  python demo_data.py <UCI_13/12> <run SimpleDyG full s9>   # only if data/demo_uci.json is missing
+  python build_slides.py 15 35
   python render.py $PWD/build/results_slides.html $PWD/build/results_slides.pdf
   python merge.py MidTermSlideSimpleDyG.pdf build/results_slides.pdf ../SimpleDyG_Slide_KetQua.pdf
-Original pages 2-12 get their baked-in "n / 13" covered and rewritten as "n / TOTAL".
+Original pages 2..N-1 get their baked-in "n / M" covered and rewritten as "n / TOTAL".
 """
 import subprocess
 import sys

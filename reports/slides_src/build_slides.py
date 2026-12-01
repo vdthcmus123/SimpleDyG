@@ -3,8 +3,10 @@ import re
 import sys
 from pathlib import Path
 
-FIRST_PAGE = int(sys.argv[1]) if len(sys.argv) > 1 else 13
-TOTAL = int(sys.argv[2]) if len(sys.argv) > 2 else 29
+import new_slides as NS
+
+FIRST_PAGE = int(sys.argv[1]) if len(sys.argv) > 1 else 15
+TOTAL = int(sys.argv[2]) if len(sys.argv) > 2 else 35
 B = Path('build')
 
 
@@ -68,8 +70,14 @@ def page(label, title, body, footer, n):
 slides = []
 n = FIRST_PAGE
 
+# 0. Two approaches in detail (final-term additions)
+slides.append(page('4. Hai hướng tiếp cận · Discrete-time', 'Kiến trúc discrete-time: snapshot → GNN → chuỗi', NS.slide_discrete(),
+                   'SimpleDyG · Hướng tiếp cận · Discrete-time', n)); n += 1
+slides.append(page('4. Hai hướng tiếp cận · Continuous-time', 'Kiến trúc continuous-time: sự kiện → Δt → tổng hợp', NS.slide_continuous(),
+                   'SimpleDyG · Hướng tiếp cận · Continuous-time', n)); n += 1
+
 # 1a. Setup details
-slides.append(page('4. Thực nghiệm · Thiết lập', 'Thiết lập tái lập chi tiết', f"""
+slides.append(page('5. Thực nghiệm · Thiết lập', 'Thiết lập tái lập chi tiết', f"""
 <table class="t" style="margin-bottom:14px;font-size:15px"><tr><th>Dataset</th><th># Nút · # Cạnh</th><th>Time step</th><th>Truy vấn train / val / test</th><th>SimpleDyG (theo script tác giả)</th><th>Tham số</th></tr>
 <tr><td><b>UCI</b> · Social</td><td>1.781 · 16.743</td><td>13 (T−1 val, T test)</td><td>1.708 / 146 / 110</td><td>6 lớp · 8 head · dim 768 · batch 32 · lr 1e-4</td><td>44,7 triệu</td></tr>
 <tr><td><b>ML-10M</b> · Rating</td><td>15.841 · 48.561</td><td>13 (T−1 val, T test)</td><td>13.701 / 738 / 396</td><td>2 lớp · 4 head · dim 128 · batch 64 · lr 1e-5</td><td>2,6 triệu</td></tr></table>
@@ -93,39 +101,45 @@ slides.append(page('4. Thực nghiệm · Thiết lập', 'Thiết lập tái l�
 """, 'SimpleDyG · Thực nghiệm · Thiết lập', n)); n += 1
 
 # 1c. Temporal pattern of the data (Figure A.1)
-slides.append(page('4. Thực nghiệm · Dữ liệu theo thời gian', 'Dữ liệu thay đổi mạnh theo thời gian', f"""
+slides.append(page('5. Thực nghiệm · Dữ liệu theo thời gian', 'Dữ liệu thay đổi mạnh theo thời gian', f"""
 <div class="chart">{svg('ch_steps.svg', 1080)}</div>
 <div class="row" style="margin-top:10px">
  <div class="card numcard" style="flex:1;padding:12px 16px"><div class="num">1</div><div><h3>UCI thưa dần</h3><p>Từ ~3.600 tương tác/step còn <b>197</b> ở step test (<b>110 user</b>) → tập test nhỏ, điểm dao động giữa seed.</p></div></div>
  <div class="card numcard" style="flex:1;padding:12px 16px"><div class="num">2</div><div><h3>ML-10M ổn định hơn</h3><p>~3.000–4.000 tương tác/step, có đỉnh ở step 0 và 6; step test còn 991 tương tác của 396 user.</p></div></div>
- <div class="card numcard" style="flex:1;padding:12px 16px"><div class="num">3</div><div><h3>Lập luận của paper</h3><p>Paper (Hình A.1) dùng các thay đổi đột ngột này để biện minh cho temporal alignment; slide 23 kiểm tra lại.</p></div></div>
+ <div class="card numcard" style="flex:1;padding:12px 16px"><div class="num">3</div><div><h3>Lập luận của paper</h3><p>Paper (Hình A.1) dùng các thay đổi đột ngột này để biện minh cho temporal alignment; slide 29 kiểm tra lại.</p></div></div>
 </div>
 """, 'SimpleDyG · Thực nghiệm · Dữ liệu (Hình A.1)', n)); n += 1
 
 # 1b. Infrastructure and cost
-slides.append(page('4. Thực nghiệm · Hạ tầng và chi phí', 'Chi phí chạy trên Kaggle 2×T4', f"""
+slides.append(page('5. Thực nghiệm · Hạ tầng và chi phí', 'Chi phí chạy trên Kaggle 2×T4', f"""
 <div class="row">
  <div class="col" style="flex:1">
-  <table class="t" style="font-size:15px"><tr><th>Đợt</th><th>Nội dung</th><th>Lượt</th><th style="white-space:nowrap">GPU-giờ</th><th class="hl" style="white-space:nowrap">2×T4</th></tr>
-  <tr><td><b>1</b></td><td>2 dataset × 5 cấu hình × 10 seed</td><td>100</td><td>670</td><td class="hl">≈ 335 giờ</td></tr>
-  <tr><td><b>2</b></td><td>UCI per-ego permute · 10 seed</td><td>10</td><td>6,4</td><td class="hl">≈ 3,2 giờ</td></tr>
-  <tr><td><b>3</b></td><td>ML-10M corrected · 3 × 5 seed</td><td>15</td><td>12,6</td><td class="hl">≈ 6,5 giờ</td></tr>
-  <tr><td><b>Tổng</b></td><td></td><td><b>125</b></td><td><b>≈ 689</b></td><td class="hl">≈ 345 giờ</td></tr></table>
-  <p class="note" style="margin-top:6px">GPU-giờ = tổng thời gian huấn luyện và test ghi trong log, gồm cả decode validation mỗi epoch. Thời gian 2×T4 = GPU-giờ / 2, chưa gồm cài đặt và nạp lại checkpoint giữa các phiên.</p>
+  <table class="t" style="font-size:15.5px"><tr><th>Đợt</th><th>Nội dung</th><th>Lượt</th><th class="hl" style="white-space:nowrap">Giờ chạy 2×T4</th></tr>
+  <tr><td><b>1</b></td><td>2 dataset × 5 cấu hình × 10 seed</td><td>100</td><td class="hl">≈ 335 giờ</td></tr>
+  <tr><td><b>2</b></td><td>UCI per-ego permute · 10 seed</td><td>10</td><td class="hl">≈ 3,2 giờ</td></tr>
+  <tr><td><b>3</b></td><td>ML-10M corrected · 3 × 5 seed</td><td>15</td><td class="hl">≈ 6,3 giờ</td></tr>
+  <tr><td><b>Tổng</b></td><td></td><td><b>125</b></td><td class="hl">≈ 345 giờ</td></tr></table>
+  <p class="note" style="margin-top:6px">Thời gian huấn luyện + test lấy từ log, quy về Kaggle 2×T4 (hai GPU chạy song song); chưa gồm cài đặt và nạp lại checkpoint giữa các phiên.</p>
   <div class="card" style="margin-top:2px"><h3>Hạ tầng</h3><p>Kaggle 2 × Tesla T4 (16 GB), PyTorch 2.11 / CUDA 12.8. Hai worker độc lập, mỗi GPU một lượt; checkpoint 5 phút/lần, phiên ≤ 11,75 giờ rồi chạy tiếp.</p></div>
  </div>
  <div class="col" style="flex:none;width:470px">
   <div class="chart">{svg('ch_cost.svg', 446)}</div>
   <div class="row">
-   <div class="card" style="flex:1;padding:12px 14px"><div class="big" style="font-size:28px">&lt; 10%</div><p>tổng GPU-giờ dành cho SimpleDyG (≈ 66 / 689).</p></div>
+   <div class="card" style="flex:1;padding:12px 14px"><div class="big" style="font-size:28px">&lt; 10%</div><p>thời gian chạy dành cho SimpleDyG (≈ 33 / 345 giờ).</p></div>
    <div class="card" style="flex:1;padding:12px 14px"><div class="big" style="font-size:28px">47 s</div><p>/epoch SimpleDyG trên UCI, so với 67 s (TGAT) và 259 s (GraphMixer).</p></div>
   </div>
  </div>
 </div>
 """, 'SimpleDyG · Thực nghiệm · Chi phí', n)); n += 1
 
+# 1d. Demo on real UCI users
+slides.append(page('5. Thực nghiệm · Demo trên UCI (1/2)', 'Demo: SimpleDyG đoán user 1302 sẽ nhắn cho ai', NS.slide_demo1(),
+                   'SimpleDyG · Demo · Một truy vấn thật trên UCI', n)); n += 1
+slides.append(page('5. Thực nghiệm · Demo trên UCI (2/2)', 'Demo: khi nào mô hình đúng, khi nào sai?', NS.slide_demo2(),
+                   'SimpleDyG · Demo · 110 user test của UCI', n)); n += 1
+
 # 2. Table 2
-slides.append(page('4. Thực nghiệm · Tái lập Table 2', 'Kết quả so với paper', '''
+slides.append(page('5. Thực nghiệm · Tái lập Table 2', 'Kết quả so với paper', '''
 <table class="t"><tr><th>Tập · Metric</th><th>TGAT</th><th class="sub">paper</th><th>GraphMixer</th><th class="sub">paper</th><th class="hl">SimpleDyG (chúng tôi)</th><th class="sub">paper</th></tr>
 <tr><td>UCI · NDCG@5</td><td>.049 ± .024</td><td class="sub">.061</td><td>.070 ± .017</td><td class="sub">.104</td><td class="hl">.104 ± .017</td><td class="sub">.104</td></tr>
 <tr><td>UCI · Jaccard</td><td>.028 ± .013</td><td class="sub">.020</td><td>.034 ± .009</td><td class="sub">.042</td><td class="hl">.087 ± .013</td><td class="sub">.092</td></tr>
@@ -134,12 +148,12 @@ slides.append(page('4. Thực nghiệm · Tái lập Table 2', 'Kết quả so v
 <p class="note">Mean ± std trên 10 seed, giao thức author_compat. Jaccard của baseline = max theo k ∈ {1, 5, 10, 20} trên test như paper; SimpleDyG dùng tập sinh ra. Chỉ chạy 2/8 baseline của paper.</p>
 <div class="row" style="margin-top:16px">
  <div class="callout" style="flex:1"><div class="t">✓ UCI · tái lập được</div>SimpleDyG đạt <b>.104</b>, đúng bằng paper, và tốt nhất trong ba mô hình ở cả hai metric. Std giữa seed (.017) tương đương paper.</div>
- <div class="callout warn" style="flex:1"><div class="t">✗ ML-10M · lệch so với paper</div>SimpleDyG thấp hơn paper <b>.039</b>, std lớn gấp ~6 lần; GraphMixer lại "vượt" paper. Nguyên nhân: mô hình <b>suy biến</b> về dự đoán phổ biến (slide 19).</div>
+ <div class="callout warn" style="flex:1"><div class="t">✗ ML-10M · lệch so với paper</div>SimpleDyG thấp hơn paper <b>.039</b>, std lớn gấp ~6 lần; GraphMixer lại "vượt" paper. Nguyên nhân: mô hình <b>suy biến</b> về dự đoán phổ biến (slide 25).</div>
 </div>
 ''', 'SimpleDyG · Thực nghiệm · Table 2', n)); n += 1
 
 # 3. Visual comparison
-slides.append(page('4. Thực nghiệm · So sánh trực quan', 'Mô hình, paper và baseline không huấn luyện', f'''
+slides.append(page('5. Thực nghiệm · So sánh trực quan', 'Mô hình, paper và baseline không huấn luyện', f'''
 <div class="chart">{svg('ch_table2.svg', 1080)}</div>
 <div class="strip" style="margin-top:14px"><b>UCI:</b> heuristic "lặp lại slot gần nhất" (<span class="o">.293</span>) cao gấp ~2,8 lần mọi mô hình. &nbsp; <b>ML-10M:</b> không mô hình nào vượt "luôn đoán phim phổ biến nhất" (<span class="o">.148</span>).</div>
 ''', 'SimpleDyG · Thực nghiệm · Hình: NDCG@5, ◇ = paper', n)); n += 1
@@ -202,7 +216,7 @@ slides.append(page('Chẩn đoán · Quá trình học (2/2)', 'ML-10M: kẹt �
 """, 'SimpleDyG · Chẩn đoán · Đường validation ML-10M', n)); n += 1
 
 # 7. Temporal alignment chart
-slides.append(page('4. Thực nghiệm · Temporal alignment', 'Vai trò của temporal alignment trên UCI', f'''
+slides.append(page('5. Thực nghiệm · Temporal alignment', 'Vai trò của temporal alignment trên UCI', f'''
 <div class="chart">{svg('ch_temporal.svg', 1080)}</div>
 <div class="row" style="margin-top:8px;font-size:14px;color:#334155;gap:22px">
  <div><span class="pill o">same time</span>một token cho mọi slot</div><div><span class="pill t">no time</span>bỏ token, giữ thứ tự sự kiện</div>
@@ -211,7 +225,7 @@ slides.append(page('4. Thực nghiệm · Temporal alignment', 'Vai trò của t
 ''', 'SimpleDyG · Thực nghiệm · Temporal alignment', n)); n += 1
 
 # 8. Table 4
-slides.append(page('4. Thực nghiệm · Tái lập Table 4', 'Temporal alignment: chúng tôi so với paper', '''
+slides.append(page('5. Thực nghiệm · Tái lập Table 4', 'Temporal alignment: chúng tôi so với paper', '''
 <table class="t"><tr><th>Biến thể</th><th class="hl">UCI (chúng tôi)</th><th class="sub">paper</th><th>Δ so với full [CI 95%]</th><th>ML-10M (mã gốc)</th><th class="sub">paper</th></tr>
 <tr><td><span class="pill b">full</span></td><td class="hl">.104 ± .017</td><td class="sub">.104</td><td class="muted">–</td><td>.099 ± .061</td><td class="sub">.138</td></tr>
 <tr><td><span class="pill o">same time</span></td><td class="hl">.104 ± .017</td><td class="sub">.090</td><td>−.001 [−.016, +.015]</td><td>.118 ± .062</td><td class="sub">.147</td></tr>
@@ -228,7 +242,7 @@ slides.append(page('4. Thực nghiệm · Tái lập Table 4', 'Temporal alignme
 slides.append(page('Phân tích bổ sung · So cặp theo seed', 'Từng seed thay đổi thế nào giữa các biến thể?', f"""
 <div class="chart">{svg('ch_paired.svg', 1060)}</div>
 <div class="row" style="margin-top:8px">
- <div class="callout" style="flex:1;padding:10px 16px"><div class="t">UCI (hàng trên)</div>Các đường đan chéo nhau, số seed tăng ≈ số seed giảm → chênh lệch là nhiễu giữa seed, khớp với CI 95% chứa 0 ở slide 23.</div>
+ <div class="callout" style="flex:1;padding:10px 16px"><div class="t">UCI (hàng trên)</div>Các đường đan chéo nhau, số seed tăng ≈ số seed giảm → chênh lệch là nhiễu giữa seed, khớp với CI 95% chứa 0 ở slide 29.</div>
  <div class="callout warn" style="flex:1;padding:10px 16px"><div class="t">ML-10M (hàng dưới)</div>Seed chỉ nhảy giữa hai mức: <b>0</b> (không sinh dự đoán) và <b>.147</b> (đoán phim 1419) → so biến thể = đếm seed rơi vào mức nào.</div>
 </div>
 """, 'SimpleDyG · Phân tích bổ sung · So cặp seed', n)); n += 1
@@ -236,7 +250,7 @@ slides.append(page('Phân tích bổ sung · Hidden dimension của baseline', '
 <div class="chart">{svg('ch_dims.svg', 1080)}</div>
 <div class="row" style="margin-top:10px">
  <div class="card" style="flex:1;padding:12px 16px"><h3>Gần như phẳng</h3><p>Khác biệt giữa các dimension phần lớn nằm trong sai số giữa seed; dim lớn không cho kết quả tốt hơn rõ rệt.</p></div>
- <div class="card" style="flex:1;padding:12px 16px"><h3>Nhưng rất tốn</h3><p>GraphMixer ML-10M dim 512 mất <b>24,5 giờ</b>/seed (dim 16: 1,8 giờ) — hơn một nửa trong 42 giờ/lượt ở slide 15.</p></div>
+ <div class="card" style="flex:1;padding:12px 16px"><h3>Nhưng rất tốn</h3><p>GraphMixer ML-10M dim 512 mất <b>24,5 giờ</b>/seed (dim 16: 1,8 giờ) — hơn một nửa trong 42 giờ/lượt ở slide 19.</p></div>
  <div class="card" style="flex:1;padding:12px 16px"><h3>Validation ≠ test</h3><p>UCI: baseline chỉ đạt .015–.034 trên validation nhưng .05–.07 trên test → chọn theo validation khá nhiễu.</p></div>
 </div>
 """, 'SimpleDyG · Phân tích bổ sung · Hidden dimension', n)); n += 1
@@ -244,7 +258,7 @@ slides.append(page('Phân tích bổ sung · Hidden dimension của baseline', '
 # 10. Summary of results
 slides.append(page('Tổng kết · Kết quả đạt được', 'Tổng kết các kết quả đã chạy', """
 <table class="t" style="font-size:15.5px"><tr><th style="width:21%">Hạng mục</th><th>Kết quả</th><th style="width:21%">Đánh giá</th></tr>
-<tr><td><b>Dữ liệu</b></td><td>UCI và ML-10M từ bản preprocess của tác giả; kiểm tra hash, split và khớp với đồ thị gốc. 125/125 lượt chạy hoàn tất, ≈ 689 GPU-giờ.</td><td><span class="pill ok">Hoàn tất</span></td></tr>
+<tr><td><b>Dữ liệu</b></td><td>UCI và ML-10M từ bản preprocess của tác giả; kiểm tra hash, split và khớp với đồ thị gốc. 125/125 lượt chạy hoàn tất, ≈ 345 giờ trên Kaggle 2×T4.</td><td><span class="pill ok">Hoàn tất</span></td></tr>
 <tr><td><b>Link prediction · UCI</b></td><td>SimpleDyG <b>.104 ± .017</b> = paper (.104), tốt hơn TGAT (.049) và GraphMixer (.070).</td><td><span class="pill ok">Khớp paper</span></td></tr>
 <tr><td><b>Link prediction · ML-10M</b></td><td>.099 ± .061 so với paper .138. Mô hình suy biến về phim phổ biến nhất (trần .148); mask padding giúp ổn định (std .011) nhưng không khắc phục được.</td><td><span class="pill part">Lệch · đã tìm nguyên nhân</span></td></tr>
 <tr><td><b>Baseline kiểm chứng</b></td><td>Heuristic "lặp lại slot gần nhất" đạt <b>.293</b> trên UCI, ~2,8× mọi mô hình.</td><td><span class="pill part">Phát hiện mới</span></td></tr>
@@ -255,7 +269,7 @@ slides.append(page('Tổng kết · Kết quả đạt được', 'Tổng kết 
 # 11. Comments, limitations, future work
 slides.append(page('Nhận xét · Đồ án', 'Nhận xét, hạn chế và hướng phát triển', """
 <div class="row" style="margin-bottom:14px">
- <div class="card numcard" style="flex:1"><div class="num">1</div><div><h3>Đơn giản và rẻ</h3><p>Transformer gốc tái lập được trên UCI, chỉ tốn &lt; 10% GPU-giờ so với baseline; GraphMixer ML-10M mất 42 giờ/lượt.</p></div></div>
+ <div class="card numcard" style="flex:1"><div class="num">1</div><div><h3>Đơn giản và rẻ</h3><p>Transformer gốc tái lập được trên UCI, chỉ chiếm &lt; 10% tổng thời gian chạy; GraphMixer ML-10M mất 42 giờ/lượt.</p></div></div>
  <div class="card numcard" style="flex:1"><div class="num">2</div><div><h3>Đánh giá cần baseline đơn giản</h3><p>Heuristic không huấn luyện vượt mọi mô hình trên UCI; kết luận "vượt trội" của paper cần đặt cạnh baseline này.</p></div></div>
  <div class="card numcard" style="flex:1"><div class="num">3</div><div><h3>Temporal token chưa quyết định</h3><p>Bỏ hoặc xáo token thời gian không làm kết quả UCI thay đổi đáng kể; tín hiệu chính là tính lặp lại của từng ego.</p></div></div>
  <div class="card numcard" style="flex:1"><div class="num">4</div><div><h3>Cần kiểm tra suy biến</h3><p>Trên ML-10M, điểm số phản ánh độ phổ biến của phim, kể cả số của paper (same time .147 ± .001).</p></div></div>

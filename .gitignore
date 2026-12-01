@@ -15,5 +15,11 @@ recovery/
 # Dữ liệu trung gian khi dựng lại slide (sinh bằng prepare_data.py)
 reports/slides_src/data/*
 !reports/slides_src/data/all_runs.csv
+!reports/slides_src/data/demo_uci.json
 reports/slides_src/build/*.pdf
 reports/slides_src/build/overlay.html
+
+# Phase 0 (RE-Eval) – regenerable outputs
+results/phase0/predictions/
+results/phase0/kaggle/*.zip
+re_eval_pkg/

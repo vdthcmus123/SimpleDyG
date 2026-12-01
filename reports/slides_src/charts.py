@@ -233,25 +233,28 @@ def temporal_chart(path, deltas):
 
 
 def cost_chart(path):
-    items = [('GraphMixer · ML-10M', 423.8, 'GraphMixer'), ('TGAT · ML-10M', 108.1, 'TGAT'),
-             ('GraphMixer · UCI', 75.6, 'GraphMixer'), ('SimpleDyG · ML-10M', 44.1, 'SimpleDyG'),
-             ('SimpleDyG · UCI', 21.7, 'SimpleDyG'), ('TGAT · UCI', 16.1, 'TGAT')]
+    # GPU-hours from the logs, converted to wall-clock hours on Kaggle 2xT4 (two GPUs in parallel)
+    items = [(n, gpu_h / 2, m) for n, gpu_h, m in
+             [('GraphMixer · ML-10M', 423.8, 'GraphMixer'), ('TGAT · ML-10M', 108.1, 'TGAT'),
+              ('GraphMixer · UCI', 75.6, 'GraphMixer'), ('SimpleDyG · ML-10M', 44.1, 'SimpleDyG'),
+              ('SimpleDyG · UCI', 21.7, 'SimpleDyG'), ('TGAT · UCI', 16.1, 'TGAT')]]
     items = items[::-1]
     fig, ax = plt.subplots(figsize=(6.2, 3.25))
     y = np.arange(len(items))
     ax.barh(y, [v for _, v, _ in items], height=.62, color=[MCOL[m] for _, _, m in items], edgecolor='white', linewidth=2)
     for yi, (_, v, _) in zip(y, items):
-        ax.text(v + 6, yi, f'{v:.0f} h'.replace('.', ','), va='center', fontsize=12, color=NAVY, fontweight='bold')
+        ax.text(v + 4, yi, f'{v:.0f} giờ', va='center', fontsize=12, color=NAVY, fontweight='bold')
     ax.set_yticks(y, [n for n, _, _ in items], fontsize=12)
-    ax.set_xlim(0, 500)
+    ax.set_xlim(0, 260)
+    ax.set_xticks([0, 50, 100, 150, 200])
     ax.xaxis.grid(True, color=GRID)
     ax.set_axisbelow(True)
     for s in ['top', 'right', 'left']:
         ax.spines[s].set_visible(False)
     ax.spines['bottom'].set_color('#cbd5e1')
     ax.tick_params(length=0)
-    ax.set_xlabel('GPU-giờ (T4), cộng mọi seed và mọi dimension', fontsize=11.5)
-    ax.set_title('Chi phí theo mô hình · dataset', loc='left', pad=10)
+    ax.set_xlabel('giờ chạy trên Kaggle 2×T4, cả 3 đợt · tổng ≈ 345 giờ', fontsize=11.5)
+    ax.set_title('Thời gian chạy theo mô hình · dataset', loc='left', pad=10)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)

@@ -4,7 +4,8 @@
 Nhóm 6: Vũ Duy Thụ & Đỗ Quốc Thịnh.
 
 - **Báo cáo:** [`reports/BAO_CAO_KET_QUA_THUC_NGHIEM.md`](reports/BAO_CAO_KET_QUA_THUC_NGHIEM.md)
-- **Slide:** [`reports/SimpleDyG_Slide_KetQua.pdf`](reports/SimpleDyG_Slide_KetQua.pdf) (29 trang)
+- **Slide:** [`reports/SimpleDyG_Slide_KetQua.pdf`](reports/SimpleDyG_Slide_KetQua.pdf) (35 trang)
+- **Hướng nghiên cứu tiếp:** [`reports/DE_XUAT_HUONG_NGHIEN_CUU.md`](reports/DE_XUAT_HUONG_NGHIEN_CUU.md) · Phase 0: [`reports/PHASE0_BAO_CAO.md`](reports/PHASE0_BAO_CAO.md) · [`reports/preregistration.md`](reports/preregistration.md)
 
 ## Kết quả chính
 
@@ -25,10 +26,15 @@ notebooks/
   SimpleDyG_Paper_Figures.ipynb        chỉ CPU: vẽ bảng/hình kiểu paper từ Output các đợt
   SimpleDyG_Kaggle_2GPU_Inputs.zip     input Kaggle: mã tác giả + DyGLib (commit đã pin) + dữ liệu đã preprocess
   SimpleDyG_Previous_Results.zip       kết quả rút gọn của đợt 1 (bảng, prediction, đường học)
+  SimpleDyG_Phase0_2GPU.ipynb          Phase 0: chi phí + dự đoán SimpleDyG trên Hepth/MMConv, kèm RE-Eval
+  SimpleDyG_Phase0_Data.zip            input Phase 0: dữ liệu Hepth/MMConv của tác giả @ fa0dc82 (có SHA-256)
+re_eval/                               RE-Eval: chỉ số repeat/explore, collapse, 8 heuristic không oracle, thống kê ghép cặp
+tests/                                 unit test của re_eval (python -m unittest discover -s tests)
 results/
   round1_100runs/                      bảng + hình của đợt 1
   round2_uci_permute/                  phân tích + hình của đợt 2
   round3_ml_corrected/                 phân tích + hình + đường học (ml_histories.tgz) của đợt 3
+  phase0/                              RE-Eval trên 4 dataset gốc + 100 run đợt 1 (REPORT.md, CSV)
 reports/
   BAO_CAO_KET_QUA_THUC_NGHIEM.md       báo cáo cuối
   SimpleDyG_Slide_KetQua.pdf           slide cuối
@@ -41,6 +47,8 @@ tools/
   build_*_notebook.py                  sinh các notebook trong notebooks/
   completion_analysis.py, paper_figures.py   phân tích và vẽ hình (CPU)
   resume_source_alignment.py           kiểm tra source khi chạy tiếp
+  phase0_runtime_patch.py              vá runtime: thêm Hepth/MMConv (offset split theo dataset)
+  build_phase0_notebook.py             sinh notebook + data zip của Phase 0
 ```
 
 ## Chạy lại thực nghiệm (Kaggle)
@@ -60,9 +68,17 @@ pip install pandas numpy matplotlib pypdf playwright
 cd reports/slides_src
 python prepare_data.py            # giải nén dữ liệu cần cho biểu đồ vào data/
 python charts.py                  # build/*.svg và ../figures/*.png (cần font Inter)
-python build_slides.py 13 29
+python build_slides.py 15 35
 python render.py $PWD/build/results_slides.html $PWD/build/results_slides.pdf
 python merge.py MidTermSlideSimpleDyG.pdf build/results_slides.pdf ../SimpleDyG_Slide_KetQua.pdf
+```
+
+## RE-Eval (CPU, chỉ cần numpy + pandas)
+
+```bash
+python -m unittest discover -s tests -v
+python -m re_eval.report --data-root <SimpleDyG>/resources --datasets UCI_13 ML_10M_13 hepth dialog \
+    --runs <thư mục runs chứa */test_predictions.jsonl> --out results/phase0
 ```
 
 ## Ghi chú
